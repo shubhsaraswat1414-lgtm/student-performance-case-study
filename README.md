@@ -44,7 +44,7 @@ Both finalists were scored on the same fresh cohort of 3,000 fictional records, 
 | Original Logistic Regression | 72.33% | 0.7152 | 73.25% | 62.10% | 367 / 134 |
 | Tuned support vector machine | 71.93% | 0.7135 | 70.90% | 65.14% | 385 / 158 |
 
-The tuned pipeline prioritizes identifying more students who may need support, with a small reduction in precision and overall accuracy. Both cohorts were generated under the same simulation assumptions. A mentor should use the estimate to guide a check-in and consider the student's circumstances before making decisions.
+The tuned pipeline prioritizes identifying more students who may need support, with a small reduction in precision and overall accuracy. The cohorts use the same simulation assumptions, including a cap of 25 weekly study hours. The app explains this limit for entries above 25. A mentor should use the estimate to guide a check-in and consider the student's circumstances before making decisions.
 
 ## Project files
 

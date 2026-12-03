@@ -6,6 +6,7 @@ import streamlit as st
 
 
 MODEL_PATH = Path(__file__).resolve().with_name("student_performance_model.joblib")
+SIMULATED_STUDY_HOURS_MAX = 25
 
 
 @st.cache_resource(show_spinner=False)
@@ -57,6 +58,11 @@ if submitted:
 
     if any(value is None for value in student.values()):
         st.error("Enter all five student details and submit the form again.")
+    elif study_hours > SIMULATED_STUDY_HOURS_MAX:
+        st.warning(
+            f"The simulation covers up to {SIMULATED_STUDY_HOURS_MAX} study hours per week. "
+            "Enter a value within that range to get a prediction."
+        )
     else:
         try:
             model = load_pipeline()
