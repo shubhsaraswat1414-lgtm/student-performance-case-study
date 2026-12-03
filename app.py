@@ -9,7 +9,7 @@ MODEL_PATH = Path(__file__).resolve().with_name("student_performance_model.jobli
 
 
 @st.cache_resource(show_spinner=False)
-def load_model():
+def load_pipeline():
     return joblib.load(MODEL_PATH)
 
 
@@ -59,7 +59,7 @@ if submitted:
         st.error("Enter all five student details and submit the form again.")
     else:
         try:
-            model = load_model()
+            model = load_pipeline()
         except FileNotFoundError:
             st.error("The model file is missing. Keep the saved model next to app.py.")
         else:
@@ -68,4 +68,4 @@ if submitted:
             show_result = {"Needs Support": st.warning, "Satisfactory": st.info, "Strong": st.success}
             show_result[category](category)
 
-st.caption("Trained on fictional student records. Use the estimate to guide a mentor check-in.")
+st.caption("Tuned support vector machine trained on fictional records. Use the estimate to guide a mentor check-in.")

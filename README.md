@@ -25,7 +25,7 @@ Open the local URL printed by Streamlit. You can submit the prefilled example or
 
 The notebook creates 800 fictional student records and uses the final score to assign the target: below 50% is Needs Support, 50% to below 75% is Satisfactory, and 75% or higher is Strong. Final score is excluded from the model inputs. There are 640 training records and 160 held-out test records.
 
-The notebook selects the model using five-fold stratified cross-validation on the training records. Logistic Regression had the highest mean macro F1 (0.6976), so its preprocessing and classifier are saved together in the Joblib file.
+In the initial five-fold stratified comparison, Logistic Regression had the highest mean macro F1 (0.6976). The table below records the initial comparison on 160 held-out records.
 
 | Model | Test accuracy | Macro precision | Macro recall | Macro F1 | Needs Support recall |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -33,14 +33,25 @@ The notebook selects the model using five-fold stratified cross-validation on th
 | Decision Tree | 0.7000 | 0.6891 | 0.6579 | 0.6628 | 0.4444 |
 | Random Forest | 0.7500 | 0.7370 | 0.7325 | 0.7318 | 0.6111 |
 
-The selected model flagged 25 of the 36 Needs Support records in the test set. Shuffling internal marks or previous term marks caused the biggest drops in macro F1 for this simulation. The results reflect the assumptions used to generate the records. A mentor should use the estimate to guide a check-in and consider the student's circumstances before making decisions.
+## Deployed model
+
+The app uses a tuned support vector machine with a radial basis function kernel. Repeated stratified cross-validation on the original 640 training records compared 78 configurations. The deployed pipeline uses `C=1.0`, `gamma=0.05`, and a class weight of `1.5` for Needs Support versus `1.0` for each other category. Feature scaling is saved with the classifier in the Joblib file.
+
+Both finalists were scored on the same fresh cohort of 3,000 fictional records, including 591 Needs Support cases. The tuned model flagged 18 more of those students and generated 24 more false support flags.
+
+| Model | Accuracy | Macro F1 | Needs Support precision | Needs Support recall | True / false support flags |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Original Logistic Regression | 72.33% | 0.7152 | 73.25% | 62.10% | 367 / 134 |
+| Tuned support vector machine | 71.93% | 0.7135 | 70.90% | 65.14% | 385 / 158 |
+
+The tuned pipeline prioritizes identifying more students who may need support, with a small reduction in precision and overall accuracy. Both cohorts were generated under the same simulation assumptions. A mentor should use the estimate to guide a check-in and consider the student's circumstances before making decisions.
 
 ## Project files
 
 - `app.py` contains the Streamlit form and prediction display.
 - `student_performance.ipynb` generates and validates the data, compares the models, and saves the selected pipeline.
 - `student_performance.csv` contains the fictional dataset.
-- `student_performance_model.joblib` contains the fitted scaler and classifier.
+- `student_performance_model.joblib` contains the fitted scaler and tuned classifier.
 - `requirements.txt` pins the runtime dependencies.
 
 ## Community Cloud configuration
