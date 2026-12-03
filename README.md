@@ -4,6 +4,10 @@ Machine Learning Fundamentals, B.Tech CSE Semester III · Case Study 184
 
 This Streamlit app uses attendance, internal marks out of 30, assignment completion, previous term marks, and weekly study hours to predict **Needs Support**, **Satisfactory**, or **Strong**. It is a classroom demonstration built with fictional student records.
 
+[Open the live Streamlit app](https://student-performance-case-study-184.streamlit.app/).
+
+[One-page report](output/pdf/case-study-184-report.pdf) · [Deployed form](output/demo/streamlit-form.jpg) · [Example prediction](output/demo/streamlit-prediction.jpg)
+
 ## Run locally
 
 Use Python 3.13. From the project directory, install the dependencies and start the app:
