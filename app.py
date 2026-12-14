@@ -7,6 +7,26 @@ import streamlit as st
 
 MODEL_PATH = Path(__file__).resolve().with_name("student_performance_model.joblib")
 SIMULATED_STUDY_HOURS_MAX = 25
+SCORE_RANGES = {
+    "Needs Support": "Below 50%",
+    "Satisfactory": "50% to below 75%",
+    "Strong": "75% or higher",
+}
+EXAMPLES = {
+    "Needs Support": (65.0, 14.0, 60.0, 58.0, 4.0),
+    "Satisfactory": (77.0, 19.0, 76.0, 67.0, 7.0),
+    "Strong": (96.0, 28.0, 98.0, 93.0, 12.0),
+}
+
+
+def fill_example(category):
+    (
+        st.session_state.attendance_pct,
+        st.session_state.internal_marks,
+        st.session_state.assignment_completion_pct,
+        st.session_state.previous_score_pct,
+        st.session_state.study_hours_per_week,
+    ) = EXAMPLES[category]
 
 
 @st.cache_resource(show_spinner=False)
@@ -72,6 +92,39 @@ if submitted:
             category = model.predict(pd.DataFrame([student]))[0]
             st.subheader("Predicted category")
             show_result = {"Needs Support": st.warning, "Satisfactory": st.info, "Strong": st.success}
-            show_result[category](category)
+            show_result[category](f"**{category}** · Final score range: {SCORE_RANGES[category]}")
+
+st.subheader("Performance guide")
+st.markdown(
+    f"""
+    | Category | Final score | Suggested next step |
+    | :--- | :--- | :--- |
+    | :orange-badge[Needs Support] | {SCORE_RANGES["Needs Support"]} | Ask a mentor which topics to review first. |
+    | :blue-badge[Satisfactory] | {SCORE_RANGES["Satisfactory"]} | Practise the topics where you lost marks. |
+    | :green-badge[Strong] | {SCORE_RANGES["Strong"]} | Try more challenging problems. |
+    """
+)
+st.caption(
+    "These ranges apply to the final score only. The model uses all five inputs together "
+    "to estimate a category. It doesn’t predict an exact mark."
+)
+
+with st.expander("Example inputs for each category"):
+    st.caption(
+        "Choose a fictional example to fill the form above, then select Predict performance. "
+        "No single input guarantees a category."
+    )
+    for column, (name, values) in zip(st.columns(3), EXAMPLES.items()):
+        attendance_pct, marks, completed, previous, hours = values
+        with column:
+            st.markdown(
+                f"**{name}**\n\n"
+                f"Attendance: {attendance_pct:g}%  \n"
+                f"Internal marks: {marks:g}/30  \n"
+                f"Assignments done: {completed:g}%  \n"
+                f"Previous score: {previous:g}%  \n"
+                f"Study: {hours:g} hours/week"
+            )
+            st.button("Use example", key=f"example_{name}", on_click=fill_example, args=(name,))
 
 st.caption("Tuned support vector machine trained on fictional records. Use the estimate to guide a mentor check-in.")
